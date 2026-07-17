@@ -5,6 +5,7 @@
 	
 		<!--The file where mod information which is required for publishing mod on PDX mods are stored-->
 		<PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
+
 	</PropertyGroup>
 	
 	<!--Imports must be after PropertyGroup block-->
@@ -59,20 +60,6 @@
 	</ItemGroup>
 
 
-	<Target Name="CopyGrassSpritesUI" AfterTargets="AfterBuild" Condition="'$(CSII_USERDATAPATH)' != '' and Exists('UI\dist\GrassSprites.js') and Exists('UI\mod.json')">
-		<!-- Install the UI module beside the compiled code mod. The C# UI system also
-		     registers this folder as a ui-mods host location at runtime. -->
-		<MakeDir Directories="$(CSII_USERDATAPATH)\Mods\GrassSprites" />
-		<Copy SourceFiles="UI\dist\GrassSprites.js" DestinationFolder="$(CSII_USERDATAPATH)\Mods\GrassSprites" />
-		<Copy SourceFiles="UI\mod.json" DestinationFolder="$(CSII_USERDATAPATH)\Mods\GrassSprites" />
-		<Delete Files="$(CSII_USERDATAPATH)\Mods\GrassSpritesUI\GrassSpritesUI.js" TreatErrorsAsWarnings="true" />
-		<Delete Files="$(CSII_USERDATAPATH)\Mods\GrassSpritesUI\mod.json" TreatErrorsAsWarnings="true" />
-		<Message Text="Copied GrassSprites native UI module to $(CSII_USERDATAPATH)\Mods\GrassSprites" Importance="high" />
-	</Target>
-
-	<Target Name="WarnGrassSpritesUINotCopied" AfterTargets="AfterBuild" Condition="'$(CSII_USERDATAPATH)' == ''">
-		<Message Text="GrassSprites native UI module was not copied because CSII_USERDATAPATH is not set." Importance="high" />
-	</Target>
 
 	<ItemGroup>
 		<Reference Update="System">
@@ -90,5 +77,9 @@
 		<None Include="$(ModPropsFile)" Link="Properties\Mod.props" />
 		<None Include="$(ModTargetsFile)" Link="Properties\Mod.targets" />
 	</ItemGroup>
+
+  <Target Name="InstallUI" AfterTargets="AfterBuild">
+    <Exec Command="npm run build" WorkingDirectory="$(ProjectDir)/UI" />
+  </Target>
 
 </Project>

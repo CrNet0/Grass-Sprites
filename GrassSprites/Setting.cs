@@ -1,4 +1,4 @@
-using Colossal;
+﻿using Colossal;
 using Colossal.IO.AssetDatabase;
 using Game.Input;
 using Game.Modding;
@@ -7,6 +7,7 @@ using Game.UI.Localization;
 using Game.UI.Widgets;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Mathematics;
 
 namespace GrassSprites {
     [FileLocation(nameof(GrassSprites))]
@@ -17,11 +18,12 @@ namespace GrassSprites {
         public const string kSection = "Main";
         public const string kSettingsGroup = "GrassSpritesSettings";
         public const string kImportExportGroup = "ExportImport";
+        public static readonly float2 kDefaultBrushPanelPosition = new float2(40f, 120f);
 
         public Setting(IMod mod) : base(mod) { }
 
         [SettingsUISection(kSection, kSettingsGroup)]
-        public bool Enabled { get; set; }
+        public bool Enabled { get; set; } = true;
 
         [SettingsUISection(kSection, kSettingsGroup)]
         [SettingsUIKeyboardBinding(BindingKeyboard.B, Mod.kTogglePanelActionName, ctrl: true)]
@@ -32,8 +34,18 @@ namespace GrassSprites {
 
         public int UserMaskResolution => MaskResolution == MaskResolutionOption.High8192 ? 8192 : 4096;
 
+        [SettingsUIButton]
+        [SettingsUISection(kSection, kSettingsGroup)]
+        public bool ResetBrushPanelPosition {
+            set {
+                if (value) {
+                    GrassSpritesUISystem.ResetPanelPositionToDefault();
+                }
+            }
+        }
+
         // This is a destructive action.
-        // This only clears the current in-memory foliage mas.
+        // This only clears the current in-memory foliage mask
         // it is not written to disk until the next city save.
         [SettingsUIButton]
         [SettingsUISection(kSection, kSettingsGroup)]
@@ -116,6 +128,8 @@ namespace GrassSprites {
         public bool PrecisionDabMode { get; set; } = false;
         [SettingsUIHidden]
         public float PaintRadiusMeters { get; set; } = 40f;
+        [SettingsUIHidden]
+        public float2 BrushPanelPosition { get; set; } = kDefaultBrushPanelPosition;
 
         public override void SetDefaults() {
             Enabled = true;
@@ -125,6 +139,7 @@ namespace GrassSprites {
             BrushPanelVisible = false;
             PrecisionDabMode = false;
             PaintRadiusMeters = 40f;
+            BrushPanelPosition = kDefaultBrushPanelPosition;
             SelectedExportMaskFile = string.Empty;
         }
 
@@ -163,6 +178,8 @@ namespace GrassSprites {
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.MaskResolution)), "Mask Resolution" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.MaskResolution)), "Resolution of the foliage mask texture. 8k allows finer details, but 4k may perform better on lower-end systems. The grass sprites themselves may also have an impact on performance. Changing this value will clear all painted foliage." },
+                { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ResetBrushPanelPosition)), "Reset Panel Position" },
+                { m_Setting.GetOptionDescLocaleID(nameof(Setting.ResetBrushPanelPosition)), "Moves the Grass Sprites brush panel back to its default position." },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ClearAllPaintedFoliage)), "Clear All Painted Foliage" },
                 { m_Setting.GetOptionDescLocaleID(nameof(Setting.ClearAllPaintedFoliage)), "Removes all painted foliage from the map." },
                 { m_Setting.GetOptionLabelLocaleID(nameof(Setting.ExportPaintedFoliageMask)), "Export Foliage Mask" },

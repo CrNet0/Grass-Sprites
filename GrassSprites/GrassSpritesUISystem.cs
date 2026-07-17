@@ -1,11 +1,9 @@
-﻿using Colossal.UI;
-using Colossal.UI.Binding;
+﻿using Colossal.UI.Binding;
 using Game;
 using Game.Input;
 using Game.UI;
-using Game.SceneFlow;
-using System.IO;
 using UnityEngine;
+using Unity.Mathematics;
 
 namespace GrassSprites {
     /// <summary>
@@ -20,19 +18,21 @@ namespace GrassSprites {
         private ValueBinding<bool> m_PanelVisibleBinding;
         private ValueBinding<bool> m_PrecisionModeBinding;
         private ValueBinding<float> m_BrushRadiusBinding;
+        private ValueBinding<float2> m_PanelPositionBinding;
+        private ValueBinding<int> m_PanelResetVersionBinding;
 
         private static bool s_PointerOverPanel;
+        private static GrassSpritesUISystem s_Instance;
 
 
         protected override void OnCreate() {
             base.OnCreate();
-
-            RegisterUIHostLocation();
+            s_Instance = this;
 
             AddBinding(m_EnabledBinding = new ValueBinding<bool>(
                 kBindingGroup,
                 "enabled",
-                Mod.Settings?.Enabled ?? false
+                Mod.Settings?.Enabled ?? true
             ));
 
             AddBinding(m_PanelVisibleBinding = new ValueBinding<bool>(
@@ -53,34 +53,34 @@ namespace GrassSprites {
                 Mod.Settings?.PaintRadiusMeters ?? 40f
             ));
 
+            AddBinding(m_PanelPositionBinding = new ValueBinding<float2>(
+                kBindingGroup,
+                "panelPosition",
+                Mod.Settings?.BrushPanelPosition ?? Setting.kDefaultBrushPanelPosition
+            ));
+
+            AddBinding(m_PanelResetVersionBinding = new ValueBinding<int>(
+                kBindingGroup,
+                "panelResetVersion",
+                0
+            ));
+
             AddBinding(new TriggerBinding(kBindingGroup, "togglePanel", TogglePanel));
             AddBinding(new TriggerBinding(kBindingGroup, "setNormalBrush", SetNormalBrush));
             AddBinding(new TriggerBinding(kBindingGroup, "setPrecisionBrush", SetPrecisionBrush));
             AddBinding(new TriggerBinding<float>(kBindingGroup, "setBrushRadius", SetBrushRadius));
+            AddBinding(new TriggerBinding(kBindingGroup, "saveBrushRadius", SaveBrushRadius));
+            AddBinding(new TriggerBinding<float2>(kBindingGroup, "setPanelPosition", SetPanelPosition));
             AddBinding(new TriggerBinding<bool>(kBindingGroup, "setPointerIsOverPanel", SetPointerIsOverPanel));
         }
 
-        private void RegisterUIHostLocation() {
-            try {
-                var modDir = Mod.ModDirectory;
-                if (string.IsNullOrWhiteSpace(modDir) || !Directory.Exists(modDir)) {
-                    Mod.log.Warn($"GrassSprites UI host location not registered because mod directory is unavailable: {modDir}");
-                    return;
-                }
 
-                // AddHostLocation only exposes files through coui://ui-mods/
-                // the game's mod manager pushes the module entrypoint into appBindings via AddActiveUIModLocation
-                // without this, the JS file can exist but not get imported by the UI runtime
-                UIManager.defaultUISystem.AddHostLocation("ui-mods", modDir, false);
-                var couiPath = "coui://ui-mods/GrassSprites.js";
-                GameManager.instance.userInterface.appBindings.AddActiveUIModLocation(new[] { couiPath });
+        protected override void OnDestroy() {
+            if (s_Instance == this) {
+                s_Instance = null;
+            }
 
-                Mod.log.Info($"Registered GrassSprites UI host location: {modDir}");
-                Mod.log.Info($"Registered GrassSprites active UI module: {couiPath}");
-            }
-            catch (System.Exception ex) {
-                Mod.log.Warn($"Failed to register GrassSprites UI host location: {ex}");
-            }
+            base.OnDestroy();
         }
 
         protected override void OnUpdate() {
@@ -113,6 +113,7 @@ namespace GrassSprites {
             }
 
             Mod.Settings.PrecisionDabMode = false;
+            Mod.Settings.ApplyAndSave();
             UpdateBindings(force: true);
         }
 
@@ -122,6 +123,7 @@ namespace GrassSprites {
             }
 
             Mod.Settings.PrecisionDabMode = true;
+            Mod.Settings.ApplyAndSave();
             UpdateBindings(force: true);
         }
 
@@ -132,6 +134,44 @@ namespace GrassSprites {
 
             Mod.Settings.PaintRadiusMeters = Mathf.Clamp(radius, 1f, 250f);
             UpdateBindings(force: true);
+        }
+
+        private void SaveBrushRadius() {
+            Mod.Settings?.ApplyAndSave();
+        }
+
+        private void SetPanelPosition(float2 position) {
+            var settings = Mod.Settings;
+
+            if (settings == null) {
+                return;
+            }
+
+            settings.BrushPanelPosition = new float2(
+                Mathf.Max(0f, position.x),
+                Mathf.Max(0f, position.y)
+            );
+            settings.ApplyAndSave();
+
+            UpdateBindings(force: true);
+        }
+
+        public static void ResetPanelPositionToDefault() {
+            var settings = Mod.Settings;
+
+            if (settings == null) {
+                return;
+            }
+
+            settings.BrushPanelPosition = Setting.kDefaultBrushPanelPosition;
+            settings.ApplyAndSave();
+
+            if (s_Instance != null) {
+                s_Instance.m_PanelPositionBinding.Update(Setting.kDefaultBrushPanelPosition);
+                s_Instance.m_PanelResetVersionBinding.Update(
+                    s_Instance.m_PanelResetVersionBinding.value + 1
+                );
+            }
         }
 
         public static void SetPointerOverPanel(bool pointerOverPanel) {
@@ -156,6 +196,7 @@ namespace GrassSprites {
             var visible = enabled && (settings?.BrushPanelVisible ?? false);
             var precision = settings?.PrecisionDabMode ?? false;
             var radius = settings?.PaintRadiusMeters ?? 40f;
+            var panelPosition = settings?.BrushPanelPosition ?? Setting.kDefaultBrushPanelPosition;
 
             if (force || m_EnabledBinding.value != enabled) {
                 m_EnabledBinding.Update(enabled);
@@ -171,6 +212,10 @@ namespace GrassSprites {
 
             if (force || Mathf.Abs(m_BrushRadiusBinding.value - radius) > 0.01f) {
                 m_BrushRadiusBinding.Update(radius);
+            }
+
+            if (force || !m_PanelPositionBinding.value.Equals(panelPosition)) {
+                m_PanelPositionBinding.Update(panelPosition);
             }
         }
     }

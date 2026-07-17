@@ -434,4 +434,5 @@ GrassSprites/UI/node_modules
 
 # don't need this either
 GrassSprites/Library
-GrassSprites/Properties
+
+*.zip

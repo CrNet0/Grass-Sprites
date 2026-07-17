@@ -1,17 +1,19 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "jsx":"react-jsx",
+    "target": "ESNext",
     "module": "ESNext",
-    "jsx": "react-jsx",
     "moduleResolution": "Node",
-    "strict": false,
+    "isolatedModules": true,
+    "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": "./src",
+    "baseUrl": "src",
+    "skipLibCheck": true,
+    "typeRoots": ["./types"],
+    "resolveJsonModule": true,
     "paths": {
       "mod.json": ["../mod.json"]
     }
   },
-  "include": ["src"]
-}
+} 

@@ -1,0 +1,64 @@
+﻿<Publish>
+	<!--Id must be set in order to update existed mod. it is not required for publishing mod for the first time-->
+	<ModId Value="148141" />
+	<!--Name of the mod to display to players-->
+	<DisplayName Value="GrassSprites" />
+	<!--Short description of the mod-->
+	<ShortDescription Value="Grass Sprites lets you manually paint grass / foliage sprites into your maps. This uses an unfinished vanilla system as the basis." />
+	<!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
+	<!--LongDescription Value="This is a long description" /-->
+	<LongDescription>
+    # Paintable Grass Sprites
+    
+    This mod uses the game’s existing foliage rendering system, but gives you a simple brush tool to control where the grass appears. Open the brush panel, paint foliage onto the terrain, erase it where you don’t want it, and use precision mode for smaller detail work.
+    Painted foliage is serialized per city save, so different saves have their own grass masks. You can also export and import `.grassmask` files if you want to share a painted mask or move one between saves.
+    Basically - the grass sprites were already in the game, only accessible via dev mode. This just gives you a way to use them without them covering literally everything on the map. In other words, you can now use the grass sprites without them sticking through your roads!
+    
+    This is all self-contained and does NOT touch your save files. This is 100% safe to use.
+    
+    You can use this in the map editor, but please be aware that you must use the export/import pipeline for the editor. You will NOT automatically save a .grassmask when saving in the editor.
+    
+    The 8k resolution mask is recommended for detailing, but a 4k mask may be used if you experience performance issues while painting. Sprite performance impact is the same either way.
+    
+    The theoretical max file size for a grass mask is 64 MB for an 8k mask and 16 MB for a 4k mask. In practice, you will probably never even come close to a fraction of this - the largest mask I saw in testing was 333kb and that was most of the map. You will have a mask saved for each savegame file you use this on. You can clean up old masks in: **C:\Users\UserName\AppData\LocalLow\Colossal Order\Cities Skylines II\ModsData\GrassSprites\Masks**
+    
+    Shoutout to Moose, Teddy, and Infrastructurist for getting some great showcase shots, and to Yenyang for having some invaluable reference code.
+  </LongDescription>
+
+	<!--Thumbnail-->
+	<Thumbnail Value="Properties/Thumbnail.png" />
+	<!--Screenshot, can be set multiple times-->
+	<Screenshot Value="" />
+	<!--Tag, can be set multiple times-->
+	<Tag Value="" />
+	<!--Link to the forum post where the mod can be discussed-->
+	<ForumLink Value="" />
+	<!--Version of the mod-->
+	<ModVersion Value="1.1" />
+	<!--Recommended version of the base game to use the mod-->
+	<GameVersion Value="1.*.*" />
+	<!--Dependency for the mod, can be set multiple times-->
+	<Dependency Id="" />
+	<!--Required DLC, can be set multiple times. Supported values are "Landmark Buildings", "San Fransisco Set", "Beach Properties", "Urban Promenades", "Modern Architecture"-->
+	<RequiredDLC Value="" />
+	<!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
+  <ChangeLog>
+    # Paintable Grass Sprites Change Log
+    
+    ## 7-16-2026
+    
+    - Migrated custom UI pipeline to vanilla UI pipeline
+
+    ## 6-24-2026
+
+    - Added explicit editor support for the UI panel.
+
+    (Note that .grassmask files are *not* automatically saved in the editor. You must manually export and import .grassmask files from the mod settings UI)
+  </ChangeLog>
+	<!--<ChangeLog>
+	</ChangeLog>-->
+	<!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
+	<ExternalLink Type="" Url="" />
+	<!--Supported values Public, Private, Unlisted-->
+	<AccessLevel Value="Public" />
+</Publish>
